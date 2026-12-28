@@ -1,6 +1,7 @@
 # Pumbility shared-schema compensating rollback
 
-Migration: `20260813010000_pumbility_schema.sql`
+The original schema is `20260813010000_pumbility_schema.sql`. The empty-install seed guard
+assumes `20261228010000_phoenix2_only.sql` has also run.
 
 This is a pre-dependency compensating procedure, not an automatic down migration. Use it only on a
 disposable local reset or before any Pumbility application deployment, backfill, user data, or
@@ -45,11 +46,11 @@ begin
     end if;
   end loop;
   if (select count(*) from pumbility.data_sources) <> 1
-     or (select count(*) from pumbility.mixes) <> 2
+     or (select count(*) from pumbility.mixes) <> 1
      or exists (
        select 1 from pumbility.data_sources where source_key <> 'piu-scores'
      ) or exists (
-       select 1 from pumbility.mixes where mix_key not in ('phoenix1', 'phoenix2')
+       select 1 from pumbility.mixes where mix_key <> 'phoenix2' or upstream_value <> 'Phoenix2' or archived
      ) then
     raise exception 'Pumbility rollback refused: seed tables contain non-seed data';
   end if;
