@@ -25,11 +25,12 @@ begin
     raise exception 'Pumbility table inventory mismatch: %', v_tables;
   end if;
   if (select value from pumbility.schema_metadata where key = 'migration_version')
-     <> '20260813010000' then
+     <> '20261228010000' then
     raise exception 'Pumbility migration version metadata mismatch';
   end if;
   if (select count(*) from pumbility.data_sources where source_key = 'piu-scores') <> 1
-     or (select count(*) from pumbility.mixes where mix_key in ('phoenix1', 'phoenix2')) <> 2 then
+     or (select count(*) from pumbility.mixes) <> 1
+     or not exists (select 1 from pumbility.mixes where mix_key='phoenix2' and upstream_value='Phoenix2' and not archived) then
     raise exception 'Required PIU Scores source/mix seed rows are missing';
   end if;
   if not exists (select 1 from pg_catalog.pg_class where oid = 'public.rounds'::regclass)
@@ -327,10 +328,15 @@ declare
   v_result jsonb;
   v_head uuid;
 begin
-  insert into pumbility.data_sources (source_key, display_name)
-  values ('test-source', 'Test Source') returning id into v_source;
-  insert into pumbility.mixes (data_source_id, mix_key, upstream_value, display_name)
-  values (v_source, 'test-mix', 'TEST', 'Test Mix') returning id into v_mix;
+  select data_source_id, id into strict v_source, v_mix
+    from pumbility.mixes where mix_key = 'phoenix2';
+  begin
+    insert into pumbility.mixes (data_source_id,mix_key,upstream_value,display_name)
+      values (v_source,'retired','Retired','Retired');
+    raise exception 'Pumbility unexpectedly accepted a second mix';
+  exception when check_violation then
+    null;
+  end;
   insert into pumbility.players (
     data_source_id, upstream_player_id, public_key, username
   ) values (
@@ -352,14 +358,14 @@ begin
   ) returning id into v_methodology;
 
   v_result := pumbility.claim_job(
-    'test-job', 'analysis', 'prepare', 'test-mix', '{}'::jsonb, 'worker-a', 300
+    'test-job', 'analysis', 'prepare', 'phoenix2', '{}'::jsonb, 'worker-a', 300
   );
   if (v_result->>'claimed')::boolean is not true then
     raise exception 'Initial job claim failed: %', v_result;
   end if;
   v_job := (v_result #>> '{job,id}')::uuid;
   v_result := pumbility.claim_job(
-    'test-job', 'analysis', 'prepare', 'test-mix', '{}'::jsonb, 'worker-b', 300
+    'test-job', 'analysis', 'prepare', 'phoenix2', '{}'::jsonb, 'worker-b', 300
   );
   if (v_result->>'claimed')::boolean is not false
      or (v_result #>> '{job,id}')::uuid <> v_job then
@@ -374,7 +380,7 @@ begin
     raise exception 'Owner heartbeat failed';
   end if;
   v_result := pumbility.claim_job(
-    'other-global-job', 'analysis', 'prepare', 'test-mix', '{}'::jsonb, 'worker-z', 300
+    'other-global-job', 'analysis', 'prepare', 'phoenix2', '{}'::jsonb, 'worker-z', 300
   );
   if (v_result->>'claimed')::boolean is not false
      or v_result #>> '{job,id}' <> v_job::text then

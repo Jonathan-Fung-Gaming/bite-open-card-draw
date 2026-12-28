@@ -6623,3 +6623,23 @@ Additive migration 20261011010000 and its focused test source are prepared on co
 ### October 11, 2026 — Crossplay TV verification and authorized release
 
 Docker restarted with explicit user authorization. The focused new migration suite passes on an isolated existing-schema clone and on the schema-only CI baseline; no old migration suites, sibling application tests, or shared database reset ran. The configured linked project is bite-open-card-draw (gsiyqhkcgegjrvqcqioc), and history/dry-run checks identify only 20261011010000 as pending. The user requested push, merge, and production deployment while the real-browser workflow and ten-minute eight-controller timing test continue. Migration-first deployment remains required. One coordinated review is complete; no new general review cycle was started. App acceptance exposed a delayed post-round score correction; one-second polling is retained throughout active tournaments and its affected rerun is pending. Release identifiers and final extended-test evidence will follow after completion.
+
+## Pumbility Phoenix 2 schema, December 28, 2026
+
+[Standalone phase 1 plan](phase-plans/phase-pumbility-phoenix2-schema-2026-12-28.md)
+and [release checklist](pumbility-phoenix2-schema-checklist-2026-12-28.md).
+
+- Added `20261228010000_phoenix2_only.sql`, its entry in `supabase/migration-tests.json`,
+  and `pumbility_phoenix2_baseline.sql` and `pumbility_phoenix2_test.sql` under
+  `supabase/tests`. Aligned `pumbility_schema_test.sql`, `pumbility_rollback_rehearsal.sql`
+  and `docs/pumbility-shared-schema-rollback.md` with the active seed.
+- The SQL matched the consuming app. An isolated PostgreSQL 17.12 run passed the new
+  migration's seed, permissions, constraints, populated cleanup, retained generation and
+  rollback checks. Additional probes rejected a wrong schema, active work, referenced
+  media, missing rollback verification, incomplete inventory, wrong digest and changed
+  retirement manifest. The local run used psycopg to execute the registered SQL and its
+  relative include. CI runs the contract with psql.
+- Manual review covered the deletion order, locks, verified artifacts, seed identity and
+  unchanged tournament behavior. This migration assumes drained writers and verified
+  deployment and recovery evidence. Follow the checklist for PR checks, target
+  verification, the guarded transaction and post-merge evidence.

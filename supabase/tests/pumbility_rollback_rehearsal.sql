@@ -25,10 +25,10 @@ begin
     end if;
   end loop;
   if (select count(*) from pumbility.data_sources) <> 1
-     or (select count(*) from pumbility.mixes) <> 2
+     or (select count(*) from pumbility.mixes) <> 1
      or exists (select 1 from pumbility.data_sources where source_key <> 'piu-scores')
      or exists (
-       select 1 from pumbility.mixes where mix_key not in ('phoenix1', 'phoenix2')
+       select 1 from pumbility.mixes where mix_key <> 'phoenix2' or upstream_value <> 'Phoenix2' or archived
      ) then
     raise exception 'Pumbility rollback refused: seed tables contain non-seed data';
   end if;

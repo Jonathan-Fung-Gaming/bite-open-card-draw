@@ -156,5 +156,13 @@
     "tests": [
       "supabase/tests/seeding_real_sort_test.sql"
     ]
+  },
+  "supabase/migrations/20261228010000_phoenix2_only.sql": {
+    "setup": [
+      "supabase/tests/pumbility_phoenix2_baseline.sql"
+    ],
+    "tests": [
+      "supabase/tests/pumbility_phoenix2_test.sql"
+    ]
   }
 }
