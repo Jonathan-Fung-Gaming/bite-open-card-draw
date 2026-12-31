@@ -1,5 +1,9 @@
 # Phase Status
 
+## Karaoke search budget - 2026-12-31
+
+Local implementation of [the search budget](phase-plans/phase-1-karaoke-search-budget-2026-12-31.md) adds `20261231010000_karaoke_search_budget.sql`. The isolated PostgreSQL test `supabase/tests/karaoke_search_budget_test.sql` passed using PGlite with the required Karaoke schema objects and provider guard. It covered function permissions, credential checks, host adjustments, daily reset time, the personal limit and the shared 100-call boundary. The migration must precede app rollout. Hosted deployment is pending.
+
 ## PIU session modes, explicit ranges and algorithms - 2026-10-05
 
 The scoped [plan and checklist](phase-plans/phase-piu-session-options-2026-10-05.md) adds version-3 Singles/Doubles/Both sessions, Professional/Standard algorithms, explicit warmup ranges with a level-10 floor, and push ranges with a level-20 floor. Existing sixteen/twenty-chart records, profile journals, revision fences, replay receipts and service-only grants remain supported. Only the daily validator and read capability bodies change.
